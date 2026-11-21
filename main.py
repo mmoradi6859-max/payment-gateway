@@ -189,7 +189,7 @@ if __name__ == "__main__":
         initiation_result = client.initiate_payment()
         print("payment initiated")
 
-        authority = initiation_result["trackId"]
+        authority = initiation_result["authority"]
         payment_tab = client.get_url(authority)
         print(payment_tab)
         input("Please press enter to continue .....")
