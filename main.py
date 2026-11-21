@@ -113,9 +113,9 @@ class Zarinpal_Gateway(Payment_Gateway):
         headers={"Content-Type": "application/json"}
 
         json = {
-            "merchantId": self.merchant_id,
+            "merchant_id": self.merchant_id,
             "amount": self.amount,
-            "callbackUrl": "http://yourapiurl.com/callback.php",
+            "callback_url": "http://yourapiurl.com/callback.php",
             "description": self.description
         }
 
