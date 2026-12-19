@@ -21,8 +21,8 @@ class Payment_Gateway(ABC):
 
 class Zibal_Gateway(Payment_Gateway):
     url = "https://gateway.zibal.ir/v1/request"
-    merchant = "zibal"
-
+    __merchant = "zibal"
+    __callback_url = "http://yourapiurl.com/callback.php"
     def __init__(self):
         self.amount = int(input("Please enter your desired amount:"))
         self.description = input("PLease write your description:")
@@ -31,9 +31,9 @@ class Zibal_Gateway(Payment_Gateway):
         headers={"Content-Type": "application/json"}
 
         json = {
-            "merchant": self.merchant,
+            "merchant": self.__merchant,
             "amount": self.amount,
-            "callbackUrl": "http://yourapiurl.com/callback.php",
+            "callbackUrl": self.__callback_url,
             "description": self.description
         }
 
@@ -51,7 +51,7 @@ class Zibal_Gateway(Payment_Gateway):
         }
 
         json = {
-            "merchant" : self.merchant,
+            "merchant" : self.__merchant,
             "trackId" : trackid
         }
 
@@ -62,8 +62,8 @@ class Zibal_Gateway(Payment_Gateway):
 
 class Novino_Gateway(Payment_Gateway):
     url = "https://api.novinopay.com/payment/ipg/v2/request"
-    merchant_id = "test"
-
+    __merchant_id = "test"
+    __callback_url =  "http://yourapiurl.com/callback.php"
     def __init__(self):
         self.amount = int(input("Please enter your desired amount:"))
         self.description = input("PLease write your description:")
@@ -72,9 +72,9 @@ class Novino_Gateway(Payment_Gateway):
         headers={"Content-Type": "application/json"}
 
         json = {
-            "merchant_id": self.merchant_id,
+            "merchant_id": self.__merchant_id,
             "amount": self.amount,
-            "callback_url": "http://yourapiurl.com/callback.php",
+            "callback_url": self.__callback_url,
             "description": self.description
         }
 
@@ -92,7 +92,7 @@ class Novino_Gateway(Payment_Gateway):
         }
 
         json = {
-            "merchant_id" : self.merchant_id,
+            "merchant_id" : self.__merchant_id,
             "amount" : self.amount,
             "authority" : authority
         }
@@ -103,8 +103,8 @@ class Novino_Gateway(Payment_Gateway):
 
 class Zarinpal_Gateway(Payment_Gateway):
     url = "https://sandbox.zarinpal.com/pg/v4/payment/request.json"
-    merchant_id = "51e6c3f9-72bc-436d-ab32-7191a41f1339"
-
+    __merchant_id = "51e6c3f9-72bc-436d-ab32-7191a41f1339"
+    __callback_url = "http://yourapiurl.com/callback.php"
     def __init__(self):
         self.amount = int(input("Please enter your desired amount:"))
         self.description = input("PLease write your description:")
@@ -113,9 +113,9 @@ class Zarinpal_Gateway(Payment_Gateway):
         headers={"Content-Type": "application/json"}
 
         json = {
-            "merchant_id": self.merchant_id,
+            "merchant_id": self.__merchant_id,
             "amount": self.amount,
-            "callback_url": "http://yourapiurl.com/callback.php",
+            "callback_url": self.__callback_url,
             "description": self.description
         }
 
@@ -133,7 +133,7 @@ class Zarinpal_Gateway(Payment_Gateway):
         }
 
         json = {
-            "merchant_id" : self.merchant_id,
+            "merchant_id" : self.__merchant_id,
             "amount" : self.amount,
             "authority" : authority
         }
