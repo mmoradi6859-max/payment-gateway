@@ -36,9 +36,59 @@ class Zibal_Gateway(Payment_Gateway):
             "callbackUrl": self.__callback_url,
             "description": self.description
         }
+        try:   
+            response = requests.post(self.url, json=json, headers=headers)
+            data = response.json()
+            response.raise_for_status()
 
-        response = requests.post(self.url, json=json, headers=headers)
-        return response.json()
+            if data["result"] != "100" :
+                return {
+                    "success": False,
+                    "status":data.get("result"),
+                    "payment_id":None,
+                    "message":data.get("message"),
+                    "error":f"{data["message"]}, error code:{data.get("result")}",
+                    "raw":data
+                }
+            
+            return {
+                "success":True ,
+                "status":data.get("result"),
+                "payment_id":data.get("trackId"),
+                "message":data.get("message"),
+                "error":None,
+                "raw":data
+                }
+            
+        except requests.exceptions.HTTPError as e:
+            return {
+                "success": False,
+                "payment_id":None,
+                "message":None,         
+                "error":f"HTTPP {response.status_code}: {e}",
+                "raw":None
+                }
+            
+        except requests.exceptions.RequestException as e:
+            #catches errors like timeouts, no internet, dns errors, etc.
+            return {
+                "success": False,
+                "payment_id":None,
+                "message":None,
+                "error":f"Network error: {e}",
+                "raw":None
+                }
+
+        except (ValueError, KeyError) as e:
+            #catches invalid json or missing expected keys like "trackId"
+            return {
+                "success": False,
+                "payment_id":None,
+                "message":None,
+                "error":f"Unexpected response format: {e}",
+                "raw":None
+                }
+
 
     def get_url(self, trackid):
         return f"https://gateway.zibal.ir/start/{trackid}"
@@ -54,9 +104,9 @@ class Zibal_Gateway(Payment_Gateway):
             "merchant" : self.__merchant,
             "trackId" : trackid
         }
-
-        response = requests.post(url1, json=json, headers=headers)
+        response = requests.post(url=url1, headers=headers, json=json)
         return response.json()
+
 
 
 
@@ -64,6 +114,7 @@ class Novino_Gateway(Payment_Gateway):
     url = "https://api.novinopay.com/payment/ipg/v2/request"
     __merchant_id = "test"
     __callback_url =  "http://yourapiurl.com/callback.php"
+
     def __init__(self):
         self.amount = int(input("Please enter your desired amount:"))
         self.description = input("PLease write your description:")
@@ -78,8 +129,58 @@ class Novino_Gateway(Payment_Gateway):
             "description": self.description
         }
 
-        response = requests.post(self.url, json=json, headers=headers)
-        return response.json()
+        try:   
+            response = requests.post(self.url, json=json, headers=headers)
+            data = response.json()
+            response.raise_for_status()
+
+            if data["status"] != "100" :
+                return {
+                    "success": False,
+                    "status":data.get("status"),
+                    "payment_id":None,
+                    "message":data.get("message"),
+                    "error":f"{data["message"]}, error code:{data.get("status")}",
+                    "raw":data
+                }
+            
+            return {
+                "success":True ,
+                "status":data.get("status"),
+                "payment_id":data.get("data").get("authority"),
+                "message":data.get("message"),
+                "error":None,
+                "raw":data
+                }
+            
+        except requests.exceptions.HTTPError as e:
+            return {
+                "success": False,
+                "payment_id":None,
+                "message":None,         
+                "error":f"HTTPP {response.status_code}: {e}",
+                "raw":None
+                }
+            
+        except requests.exceptions.RequestException as e:
+            #catches errors like timeouts, no internet, dns errors, etc.
+            return {
+                "success": False,
+                "payment_id":None,
+                "message":None,
+                "error":f"Network error: {e}",
+                "raw":None
+                }
+
+        except (ValueError, KeyError) as e:
+            #catches invalid json or missing expected keys like "trackId"
+            return {
+                "success": False,
+                "payment_id":None,
+                "message":None,
+                "error":f"Unexpected response format: {e}",
+                "raw":None
+                }
 
     def get_url(self, authority):
         return f"https://ipg.novinopay.com/StartPay/{authority}"
@@ -119,8 +220,58 @@ class Zarinpal_Gateway(Payment_Gateway):
             "description": self.description
         }
 
-        response = requests.post(self.url, json=json, headers=headers)
-        return response.json()
+        try:   
+            response = requests.post(self.url, json=json, headers=headers)
+            data = response.json()
+            response.raise_for_status()
+
+            if data["code"] != "100" :
+                return {
+                    "success": False,
+                    "status":data.get("data").get("code"),
+                    "payment_id":None,
+                    "message":data.get("data").get("message"),
+                    "error":f"{data["message"]}, error code:{data.get("data").get("code")}",
+                    "raw":data
+                }
+            
+            return {
+                "success":True ,
+                "status":data.get("data").get("code"),
+                "payment_id":data.get("data").get("authority"),
+                "message":data.get("data").get("message"),
+                "error":None,
+                "raw":data.get("data")
+                }
+            
+        except requests.exceptions.HTTPError as e:
+            return {
+                "success": False,
+                "payment_id":None,
+                "message":None,         
+                "error":f"HTTPP {response.status_code}: {e}",
+                "raw":None
+                }
+            
+        except requests.exceptions.RequestException as e:
+            #catches errors like timeouts, no internet, dns errors, etc.
+            return {
+                "success": False,
+                "payment_id":None,
+                "message":None,
+                "error":f"Network error: {e}",
+                "raw":None
+                }
+
+        except (ValueError, KeyError) as e:
+            #catches invalid json or missing expected keys like "trackId"
+            return {
+                "success": False,
+                "payment_id":None,
+                "message":None,
+                "error":f"Unexpected response format: {e}",
+                "raw":None
+                }
 
     def get_url(self, authority):
         return f"https://sandbox.zarinpal.com/pg/StartPay/{authority}"
@@ -163,7 +314,7 @@ if __name__ == "__main__":
         initiation_result = client.initiate_payment()
         print("payment initiated")
 
-        trackid = initiation_result["trackId"]
+        trackid = initiation_result["payment_id"]
         payment_tab = client.get_url(trackid)
         print(payment_tab)
         input("Please press enter to continue .....")
@@ -176,7 +327,7 @@ if __name__ == "__main__":
         initiation_result = client.initiate_payment()
         print("payment initiated")
 
-        authority = initiation_result["data"]["authority"]
+        authority = initiation_result["payment_id"]
         payment_tab = client.get_url(authority)
         print(payment_tab)
         input("Please press enter to continue .....")
@@ -189,7 +340,7 @@ if __name__ == "__main__":
         initiation_result = client.initiate_payment()
         print("payment initiated")
 
-        authority = initiation_result["data"]["authority"]
+        authority = initiation_result["payment_id"]
         payment_tab = client.get_url(authority)
         print(payment_tab)
         input("Please press enter to continue .....")
