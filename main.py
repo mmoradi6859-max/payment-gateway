@@ -41,7 +41,7 @@ class Zibal_Gateway(Payment_Gateway):
             data = response.json()
             response.raise_for_status()
 
-            if data["result"] != "100" :
+            if data["result"] != 100 :
                 return {
                     "success": False,
                     "status":data.get("result"),
@@ -225,7 +225,7 @@ class Zarinpal_Gateway(Payment_Gateway):
             data = response.json()
             response.raise_for_status()
 
-            if data["code"] != "100" :
+            if data["data"]["code"] != 100 :
                 return {
                     "success": False,
                     "status":data.get("data").get("code"),
@@ -307,47 +307,38 @@ def menu():
 
 if __name__ == "__main__":
     menu()
+    gateways = {
+        1 : Zibal_Gateway,
+        2 : Novino_Gateway,
+        3 : Zarinpal_Gateway
+    }
+
     answer = int(input("Please choose one of the payment gateways that you want to test:"))
+    if answer in gateways:
+        client = gateways[answer]()
+        
+    else:
+        print("You've entered a invalid answer")
+        exit()
 
-    if answer == 1:
-        client = Zibal_Gateway()
-        initiation_result = client.initiate_payment()
-        print("payment initiated")
+    initiation_result = client.initiate_payment()
 
-        trackid = initiation_result["payment_id"]
-        payment_tab = client.get_url(trackid)
-        print(payment_tab)
-        input("Please press enter to continue .....")
+    if not initiation_result["success"]:
+        print("The payment has encountered an error")
+        print(f"ERROR: {initiation_result["error"]}")
+        exit()
 
-        verification_result = client.verify(trackid)
-        print(verification_result)
+    print("Payment initiated")
 
-    elif answer == 2:
-        client = Novino_Gateway()
-        initiation_result = client.initiate_payment()
-        print("payment initiated")
+    payment_id = initiation_result["payment_id"]
+    payment_url = client.get_url(payment_id)
+    print(f"Payment url: {payment_url}")
 
-        authority = initiation_result["payment_id"]
-        payment_tab = client.get_url(authority)
-        print(payment_tab)
-        input("Please press enter to continue .....")
+    input("Please press enter to continue......")
 
-        verification_result = client.verify(authority)
-        print(verification_result)
-
-    elif answer == 3:
-        client = Zarinpal_Gateway()
-        initiation_result = client.initiate_payment()
-        print("payment initiated")
-
-        authority = initiation_result["payment_id"]
-        payment_tab = client.get_url(authority)
-        print(payment_tab)
-        input("Please press enter to continue .....")
-
-        verification_result = client.verify(authority)
-        print(verification_result)
+    verification_result = client.verify(payment_id)
+    print(verification_result)
 
     
-    else:
-        print("please choose a number in the menu")
+    
+
