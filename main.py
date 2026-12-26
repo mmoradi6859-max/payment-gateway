@@ -301,44 +301,55 @@ def menu():
     3)zarinpal
     """)
 
-
+answers = ["YES", "BALE", "OK", "AREH"]
 
 
 
 if __name__ == "__main__":
-    menu()
-    gateways = {
-        1 : Zibal_Gateway,
-        2 : Novino_Gateway,
-        3 : Zarinpal_Gateway
-    }
+    keep_testing = True
 
-    answer = int(input("Please choose one of the payment gateways that you want to test:"))
-    if answer in gateways:
-        client = gateways[answer]()
-        
-    else:
-        print("You've entered a invalid answer")
-        exit()
+    while keep_testing:
+        menu()
+        gateways = {
+            1 : Zibal_Gateway,
+            2 : Novino_Gateway,
+            3 : Zarinpal_Gateway
+        }
 
-    initiation_result = client.initiate_payment()
+        answer = int(input("Please choose one of the payment gateways that you want to test:"))
+        if answer in gateways:
+            client = gateways[answer]()
+            
+        else:
+            print("You've entered a invalid answer")
+            exit()
 
-    if not initiation_result["success"]:
-        print("The payment has encountered an error")
-        print(f"ERROR: {initiation_result["error"]}")
-        exit()
+        initiation_result = client.initiate_payment()
 
-    print("Payment initiated")
+        if not initiation_result["success"]:
+            print("The payment has encountered an error")
+            print(f"ERROR: {initiation_result["error"]}")
+            exit()
 
-    payment_id = initiation_result["payment_id"]
-    payment_url = client.get_url(payment_id)
-    print(f"Payment url: {payment_url}")
+        print("Payment initiated")
 
-    input("Please press enter to continue......")
+        payment_id = initiation_result["payment_id"]
+        payment_url = client.get_url(payment_id)
+        print(f"Payment url: {payment_url}")
 
-    verification_result = client.verify(payment_id)
-    print(verification_result)
+        input("Please press enter to continue......")
 
-    
-    
+        verification_result = client.verify(payment_id)
+        print(verification_result)
+        print()
 
+        print("Do you want to try another time?")
+
+        answer2 = input("Please enter your answer: ")
+        if answer2.upper() in answers:
+            keep_testing = True
+            print()
+
+        else:
+            keep_testing = False
+            print("Test ended")
