@@ -1,5 +1,6 @@
 import requests
 from abc import ABC, abstractmethod
+import psycopg
 
 
 
@@ -293,6 +294,23 @@ class Zarinpal_Gateway(Payment_Gateway):
         return response.json()
 
 
+def save_to_database(result, amount, description, gateway):
+    data = {
+        "payment_id":result.get("payment_id"),
+        "gateway":gateway,
+        "amount":amount,
+        "status":result.get("status"),
+        "success":True,
+        "description":description
+    }
+
+    with psycopg.connect("dbname=payment-test user=postgres password=685Mnmo9@") as conn:
+        with conn.cursor() as cur:
+            cur.execute("""INSERT INTO payment(payment_id,gateway,amount,status,success,description) 
+                            VALUES (%(payment_id)s, %(gateway)s, %(amount)s, %(status)s, %(success)s, %(description)s)""",
+                        data)
+
+
 def menu():
     print("Welcome ")
     print("""
@@ -333,6 +351,7 @@ if __name__ == "__main__":
 
         print("Payment initiated")
 
+        save_to_database(initiation_result, client.amount, client.description, gateways[answer].__name__)
         payment_id = initiation_result["payment_id"]
         payment_url = client.get_url(payment_id)
         print(f"Payment url: {payment_url}")
